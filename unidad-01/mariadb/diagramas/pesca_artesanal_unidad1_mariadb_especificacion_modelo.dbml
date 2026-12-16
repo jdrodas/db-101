@@ -4,10 +4,11 @@
 
 // Proyecto: Pesca Artesanal
 // Version: Relacional - Modelado en DBML
+// DBMS Origen: MariaDB
 // Unidad 1 — Fundamentos y diseño de bases de datos relacionales
 
 Table "cuencas" {
-  "id" integer [pk, increment, note: 'identificador de la cuenca']
+  "id" int [pk, not null, increment, note: 'identificador de la cuenca']
   "nombre" varchar(100) [not null, note: 'nombre de la cuenca.']
   "descripcion" varchar(500) [note: 'descripción opcional de la cuenca.']
 
@@ -18,7 +19,7 @@ Table "cuencas" {
 }
 
 Table "departamentos" {
-  "id" integer [pk, increment, note: 'identificador del departamento']
+  "id" int [pk, not null, increment, note: 'identificador del departamento']
   "nombre" varchar(100) [not null, note: 'nombre del departamento.']
 
   Indexes {
@@ -28,10 +29,10 @@ Table "departamentos" {
 }
 
 Table "municipios" {
-  "id" integer [pk, increment, note: 'identificador del municipio']
+  "id" int [pk, not null, increment, note: 'identificador del municipio']
   "nombre" varchar(150) [not null, note: 'nombre del municipio.']
-  "departamento_id" integer [not null, note: 'departamento al que pertenece el municipio.']
-  "cuenca_id" integer [not null, note: 'cuenca principal asociada al municipio.']
+  "departamento_id" int [not null, note: 'departamento al que pertenece el municipio.']
+  "cuenca_id" int [not null, note: 'cuenca principal asociada al municipio.']
 
   Indexes {
     (nombre, departamento_id) [unique, name: "municipio_nombre_departamento_uk"]
@@ -40,7 +41,7 @@ Table "municipios" {
 }
 
 Table "especies" {
-  "id" integer [pk, increment, note: 'identificador de la especie.']
+  "id" int [pk, not null, increment, note: 'identificador de la especie.']
   "nombre_comun" varchar(150) [not null, note: 'nombre común de la especie en Colombia.']
   "nombre_cientifico" varchar(200) [not null, note: 'nombre científico en notación binomial. debe ser único.']
 
@@ -51,20 +52,20 @@ Table "especies" {
 }
 
 Table "especies_cuencas" {
-  "especie_id" integer [not null, note: 'referencia a la especie.']
-  "cuenca_id" integer [not null, note: 'referencia a la cuenca.']
+  "especie_id" int [not null, note: 'referencia a la especie.']
+  "cuenca_id" int [not null, note: 'referencia a la cuenca.']
   "es_nativa" boolean [not null, default: true, note: 'indica si la especie es nativa de esa cuenca (true) o introducida (false).']
 
   Indexes {
-    (especie_id, cuenca_id) [pk, name: "especies_cuencas_pk"]
+    (especie_id, cuenca_id) [pk]
   }
   Note: 'distribución de especies por cuenca.'
 }
 
-Ref:"departamentos"."id" <? "municipios"."departamento_id"
+Ref "municipio_departamento_fk":"departamentos"."id" <? "municipios"."departamento_id"
 
-Ref:"cuencas"."id" <? "municipios"."cuenca_id"
+Ref "municipio_cuenca_fk":"cuencas"."id" <? "municipios"."cuenca_id"
 
-Ref:"especies"."id" <? "especies_cuencas"."especie_id"
+Ref "especies_cuencas_especie_fk":"especies"."id" <? "especies_cuencas"."especie_id"
 
-Ref:"cuencas"."id" <? "especies_cuencas"."cuenca_id"
+Ref "especies_cuencas_cuenca_fk":"cuencas"."id" <? "especies_cuencas"."cuenca_id"

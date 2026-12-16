@@ -63,8 +63,9 @@ Cada motor tiene su carpeta con los scripts, que se ejecutan en este orden:
 |---|---|---|
 | PostgreSQL | [postgresql/scripts/](postgresql/scripts/) | [postgresql/diagramas/](postgresql/diagramas/) |
 | SQL Server | `sqlserver/scripts/` | `sqlserver/diagramas/` |
-| Oracle | `oracle/scripts/` | `oracle/diagramas/` |
-| MariaDB | `mariadb/scripts/` | `mariadb/diagramas/` |
+| Oracle | [oracle/scripts/](oracle/scripts/) | [oracle/diagramas/](oracle/diagramas/) |
+| MariaDB | [mariadb/scripts/](mariadb/scripts/) | [mariadb/diagramas/](mariadb/diagramas/) |
+
 
 
 ### Glosario rápido
