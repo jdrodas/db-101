@@ -49,6 +49,7 @@ prácticas de estructuración.
 |---------|-------------|
 | [README.md](README.md) | Este archivo |
 | [DESCRIPCION_MODELO.md](DESCRIPCION_MODELO.md) | Descripción del dominio y modelo lógico |
+| [DIFERENCIAS_MOTORES.md](DIFERENCIAS_MOTORES.md) | Diferencias entre los cuatro motores en esta unidad |
 
 Cada motor tiene su carpeta con los scripts, que se ejecutan en este orden:
 
@@ -62,7 +63,7 @@ Cada motor tiene su carpeta con los scripts, que se ejecutan en este orden:
 | Motor | Scripts | Diagramas |
 |---|---|---|
 | PostgreSQL | [postgresql/scripts/](postgresql/scripts/) | [postgresql/diagramas/](postgresql/diagramas/) |
-| SQL Server | `sqlserver/scripts/` | `sqlserver/diagramas/` |
+| SQL Server | [sqlserver/scripts/](sqlserver/scripts/) | [sqlserver/diagramas/](sqlserver/diagramas/) |
 | Oracle | [oracle/scripts/](oracle/scripts/) | [oracle/diagramas/](oracle/diagramas/) |
 | MariaDB | [mariadb/scripts/](mariadb/scripts/) | [mariadb/diagramas/](mariadb/diagramas/) |
 
