@@ -1,0 +1,113 @@
+// Curso db-101: Fundamentos de Bases de Datos Relacionales
+// Scripts de clase - Diciembre 2026
+// Juan Dario Rodas - jdrodas@hotmail.com
+
+// Proyecto: Pesca Artesanal
+// Version: Relacional - Modelado en DBML
+// DBMS Origen: Oracle
+// Unidad 2: Fundamentos de SQL y operaciones básicas
+
+Table "cuencas" {
+  "id" number(10) [pk, increment, note: 'identificador de la cuenca']
+  "nombre" "varchar2(100 char)" [not null, note: 'nombre de la cuenca.']
+  "descripcion" "varchar2(500 char)" [note: 'descripción opcional de la cuenca.']
+
+  Indexes {
+    nombre [unique, name: "cuenca_nombre_uk"]
+  }
+  Note: 'cuencas hidrográficas donde se registra actividad de pesca artesanal.'
+}
+
+Table "departamentos" {
+  "id" number(10) [pk, increment, note: 'identificador del departamento']
+  "nombre" "varchar2(100 char)" [not null, note: 'nombre del departamento.']
+
+  Indexes {
+    nombre [unique, name: "departamento_nombre_uk"]
+  }
+  Note: 'departamentos de Colombia con presencia en el dominio pesquero.'
+}
+
+Table "municipios" {
+  "id" number(10) [pk, increment, note: 'identificador del municipio']
+  "nombre" "varchar2(150 char)" [not null, note: 'nombre del municipio.']
+  "departamento_id" number(10) [not null, note: 'departamento al que pertenece el municipio.']
+  "cuenca_id" number(10) [not null, note: 'cuenca principal asociada al municipio.']
+
+  Indexes {
+    (nombre, departamento_id) [unique, name: "municipio_nombre_departamento_uk"]
+  }
+  Note: 'municipios con actividad de pesca artesanal registrada.'
+}
+
+Table "especies" {
+  "id" number(10) [pk, increment, note: 'identificador de la especie.']
+  "nombre_comun" "varchar2(150 char)" [not null, note: 'nombre común de la especie en Colombia.']
+  "nombre_cientifico" "varchar2(200 char)" [not null, note: 'nombre científico en notación binomial. debe ser único.']
+
+  Indexes {
+    nombre_cientifico [unique, name: "especie_nombre_cientifico_uk"]
+  }
+  Note: 'especies de peces presentes en la actividad pesquera artesanal.'
+}
+
+Table "especies_cuencas" {
+  "especie_id" number(10) [not null, note: 'referencia a la especie.']
+  "cuenca_id" number(10) [not null, note: 'referencia a la cuenca.']
+  "es_nativa" boolean [not null, default: true, note: 'indica si la especie es nativa de esa cuenca (true) o introducida (false).']
+
+  Indexes {
+    (especie_id, cuenca_id) [pk, name: "especies_cuencas_pk"]
+  }
+  Note: 'distribución de especies por cuenca.'
+}
+
+Table "metodos_pesca" {
+  "id" number(10) [pk, increment, note: 'Identificador del método de pesca.']
+  "nombre" "varchar2(100 char)" [not null, note: 'Nombre del método de pesca.']
+
+  Indexes {
+    nombre [unique, name: "metodo_pesca_nombre_uk"]
+  }
+  Note: 'Catálogo de métodos o artes de pesca utilizados en la actividad artesanal.'
+}
+
+Table "pescadores" {
+  "id" number(10) [pk, increment, note: 'Identificador del pescador.']
+  "municipio_id" number(10) [not null, note: 'Municipio donde opera habitualmente el pescador.']
+  Note: 'Pescadores artesanales registrados en el dominio.'
+}
+
+Table "capturas" {
+  "id" number(10) [pk, increment, note: 'Identificador de la captura.']
+  "pescador_id" number(10) [not null, note: 'Pescador que realizó la captura.']
+  "municipio_id" number(10) [not null, note: 'Municipio donde ocurrió el evento de captura.']
+  "especie_id" number(10) [not null, note: 'Especie capturada.']
+  "metodo_id" number(10) [not null, note: 'Método de pesca utilizado.']
+  "cantidad_kg" number(8,2) [not null, note: 'Cantidad capturada en kilogramos. Debe ser mayor que cero.']
+  "fecha_hora" timestamp(0) [not null, note: 'Fecha y hora local de Colombia (UTC-5) del evento de captura. No almacena la zona horaria.']
+  "observaciones" "varchar2(500 char)" [note: 'Notas opcionales sobre la captura.']
+
+  Checks {
+    `cantidad_kg > 0` [name: 'captura_cantidad_kg_ck']
+  }
+  Note: 'Tabla de hechos central. Registra cada evento de captura artesanal.'
+}
+
+Ref "municipio_departamento_fk":"departamentos"."id" <? "municipios"."departamento_id"
+
+Ref "municipio_cuenca_fk":"cuencas"."id" <? "municipios"."cuenca_id"
+
+Ref "especies_cuencas_especie_fk":"especies"."id" <? "especies_cuencas"."especie_id"
+
+Ref "especies_cuencas_cuenca_fk":"cuencas"."id" <? "especies_cuencas"."cuenca_id"
+
+Ref "pescador_municipio_fk":"municipios"."id" <? "pescadores"."municipio_id"
+
+Ref "captura_pescador_fk":"pescadores"."id" <? "capturas"."pescador_id"
+
+Ref "captura_municipio_fk":"municipios"."id" <? "capturas"."municipio_id"
+
+Ref "captura_especie_fk":"especies"."id" <? "capturas"."especie_id"
+
+Ref "captura_metodo_fk":"metodos_pesca"."id" <? "capturas"."metodo_id"
