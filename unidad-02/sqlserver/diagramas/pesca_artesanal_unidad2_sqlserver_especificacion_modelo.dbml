@@ -1,0 +1,105 @@
+// Curso db-101: Fundamentos de Bases de Datos Relacionales
+// Scripts de clase - Diciembre 2026
+// Juan Dario Rodas - jdrodas@hotmail.com
+
+// Proyecto: Pesca Artesanal
+// Version: Relacional - Modelado en DBML
+// DBMS Origen: SQL Server
+// Unidad 2: Fundamentos de SQL y operaciones básicas
+
+Table "cuencas" {
+  "id" "int IDENTITY(1,1)" [pk]
+  "nombre" nvarchar(100)
+  "descripcion" nvarchar(500)
+
+  Indexes {
+    nombre [unique, name: "cuenca_nombre_uk"]
+  }
+}
+
+Table "departamentos" {
+  "id" "int IDENTITY(1,1)" [pk]
+  "nombre" nvarchar(100)
+
+  Indexes {
+    nombre [unique, name: "departamento_nombre_uk"]
+  }
+}
+
+Table "municipios" {
+  "id" "int IDENTITY(1,1)" [pk]
+  "nombre" nvarchar(150)
+  "departamento_id" int
+  "cuenca_id" int
+
+  Indexes {
+    (nombre, departamento_id) [unique, name: "municipio_nombre_departamento_uk"]
+  }
+}
+
+Table "especies" {
+  "id" "int IDENTITY(1,1)" [pk]
+  "nombre_comun" nvarchar(150)
+  "nombre_cientifico" nvarchar(200)
+
+  Indexes {
+    nombre_cientifico [unique, name: "especie_nombre_cientifico_uk"]
+  }
+}
+
+Table "especies_cuencas" {
+  "especie_id" int
+  "cuenca_id" int
+  "es_nativa" bit [default: 1]
+
+  Indexes {
+    (especie_id, cuenca_id) [pk, name: "especies_cuencas_pk"]
+  }
+}
+
+Table "metodos_pesca" {
+  "id" "int IDENTITY(1,1)" [pk]
+  "nombre" nvarchar(100)
+
+  Indexes {
+    nombre [unique, name: "metodo_pesca_nombre_uk"]
+  }
+}
+
+Table "pescadores" {
+  "id" "int IDENTITY(1,1)" [pk]
+  "municipio_id" int
+}
+
+Table "capturas" {
+  "id" "int IDENTITY(1,1)" [pk]
+  "pescador_id" int
+  "municipio_id" int
+  "especie_id" int
+  "metodo_id" int
+  "cantidad_kg" decimal(8,2)
+  "fecha_hora" datetime2(0)
+  "observaciones" nvarchar(500)
+
+  Checks {
+    `cantidad_kg > 0` [name: 'captura_cantidad_kg_ck']
+  }
+}
+
+Ref:"departamentos"."id" <? "municipios"."departamento_id"
+
+Ref:"cuencas"."id" <? "municipios"."cuenca_id"
+
+Ref:"especies"."id" <? "especies_cuencas"."especie_id"
+
+Ref:"cuencas"."id" <? "especies_cuencas"."cuenca_id"
+
+Ref:"municipios"."id" <? "pescadores"."municipio_id"
+
+Ref:"pescadores"."id" <? "capturas"."pescador_id"
+
+Ref:"municipios"."id" <? "capturas"."municipio_id"
+
+Ref:"especies"."id" <? "capturas"."especie_id"
+
+Ref:"metodos_pesca"."id" <? "capturas"."metodo_id"

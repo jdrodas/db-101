@@ -57,10 +57,10 @@ Table "especies_cuencas" {
   }
 }
 
-Ref:"departamentos"."id" ?<? "municipios"."departamento_id"
+Ref:"departamentos"."id" <? "municipios"."departamento_id"
 
-Ref:"cuencas"."id" ?<? "municipios"."cuenca_id"
+Ref:"cuencas"."id" <? "municipios"."cuenca_id"
 
-Ref:"especies"."id" ?<? "especies_cuencas"."especie_id"
+Ref:"especies"."id" <? "especies_cuencas"."especie_id"
 
-Ref:"cuencas"."id" ?<? "especies_cuencas"."cuenca_id"
+Ref:"cuencas"."id" <? "especies_cuencas"."cuenca_id"
