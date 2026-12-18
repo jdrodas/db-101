@@ -127,8 +127,12 @@ limitación conocida: no modela el hecho de que múltiples pescadores pueden
 participar en una misma salida de pesca, ni agrupa las capturas por viaje.
 
 Esta limitación se resuelve intencionalmente en la Unidad 3 con la introducción
-de la entidad `faenas`, lo que implica refactorizar `capturas` eliminando
-`pescador_id` y `municipio_id` directamente y reemplazándolos por `faena_id`.
+de la entidad `faenas`, lo que implica refactorizar `capturas`: se agrega
+`faena_id` y se elimina `municipio_id`, porque el municipio pasa a obtenerse a
+través de la faena. `pescador_id` se conserva, porque cada captura debe seguir
+indicando quién la realizó; la llave foránea simple hacia `pescadores` se
+reemplaza por una llave foránea compuesta `(faena_id, pescador_id)` hacia
+`faenas_pescadores`, que garantiza que ese pescador participó en la faena.
 Este ejercicio de refactorización tardía ilustra las consecuencias de decisiones
 de diseño tomadas sin anticipar todos los requerimientos del dominio.
 

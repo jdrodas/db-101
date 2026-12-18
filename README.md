@@ -53,7 +53,32 @@ Cada unidad contiene la descripción de competencias, propósitos de aprendizaje
 | Carpeta | Unidad | Contenido |
 |---|---|---|
 | [`unidad-01`](unidad-01/) | Fundamentos y diseño relacional | Esquema base, datos semilla, diagrama ER inicial |
-| [`unidad-02`](unidad-02/) | SQL básico | Scripts DML, consultas de referencia |
-| `unidad-03` | SQL avanzado | JOINs, CTEs, funciones de ventana, vistas |
+| [`unidad-02`](unidad-02/) | SQL básico | Extensión del modelo, índices, DML con transacciones, consultas con joins y agrupamiento |
+| [`unidad-03`](unidad-03/) | SQL avanzado | JOINs, subconsultas, CTEs, funciones de ventana, vistas |
 | `unidad-04` | Lógica almacenada | Procedimientos, funciones, triggers |
 | `unidad-05` | Transacciones y pruebas | Scripts ACID, casos de prueba |
+
+
+---
+ 
+## Nota sobre el uso de inteligencia artificial
+ 
+En señal de transparencia, se declara que la actualización de este repositorio se
+realiza con el apoyo de un asistente de inteligencia artificial: Claude, de Anthropic.
+ 
+**Qué hace el asistente**
+ 
+- Adapta los scripts de cada unidad a los cuatro motores, a partir del diseño del docente.
+- Revisa la coherencia de los datos semilla, de las consultas y de los escenarios de transacciones.
+- Propone y redacta la documentación de las unidades y la comparación entre motores.
+- Ejecuta pruebas preliminares cuando el entorno lo permite. En la unidad 02, PostgreSQL y MariaDB se probaron en versiones anteriores a las del curso; Oracle y SQL Server no pudieron ejecutarse en ese entorno.
+ 
+**Qué hace el docente**
+ 
+- Define el dominio, el modelo, los criterios de evaluación y las decisiones de diseño.
+- Revisa y aprueba cada cambio.
+- Ejecuta y valida todos los scripts en cada motor, con las versiones indicadas en este documento.
+- Genera los diagramas y los archivos DBML a partir del modelo.
+ 
+Los scripts publicados son los que el docente ejecutó y validó. Si encuentras un error o
+una inconsistencia, puedes reportarlo abriendo un *issue* en el repositorio.
