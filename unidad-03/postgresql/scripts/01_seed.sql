@@ -130,6 +130,8 @@ from (values
 
 
 -- 4. capturas
+-- Se insertan en orden cronológico para que los identificadores sean los mismos
+-- en cada ejecución y en cada motor.
 -- Cada captura identifica la faena por la matrícula de la embarcación y la
 -- fecha de salida, y el pescador de forma explícita.
 -- La especie se busca por su nombre común dentro de la cuenca de la faena,
@@ -186,7 +188,8 @@ from (values
     join especies_cuencas ec  on ec.cuenca_id = m.cuenca_id
     join especies         esp on esp.id = ec.especie_id
                              and esp.nombre_comun = v.especie
-    join metodos_pesca    mp  on mp.nombre = v.metodo;
+    join metodos_pesca    mp  on mp.nombre = v.metodo
+order by v.fecha_hora, e.matricula, v.pescador_id;
 
 
 -- -----------------------------------------------------------------------------
@@ -194,7 +197,7 @@ from (values
 -- -----------------------------------------------------------------------------
 
 -- Totales esperados después de 00_schema.sql y 01_seed.sql:
--- 66 embarcaciones, 554 faenas, 564 participaciones y 617 capturas.
+-- 66 embarcaciones, 553 faenas, 563 participaciones y 616 capturas.
 select
     (select count(*) from embarcaciones)       as embarcaciones,
     (select count(*) from faenas)              as faenas,

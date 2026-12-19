@@ -60,6 +60,9 @@ grant create, drop, alter, index, references,
       select, insert, update, delete
    on pesca_db.* to 'pesca_usr'@'%';
 
+-- Privilegios para la creación de vistas
+grant create view, show view on pesca_db.* to 'pesca_usr'@'%';   
+
 -- Salir de la consola e ingresar con el nuevo usuario
 --   exit
 --   docker exec -it mariadb-pesca mariadb --default-character-set=utf8mb4 -u pesca_usr -p pesca_db
