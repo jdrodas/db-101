@@ -53,7 +53,7 @@ create user pesca_usr identified by "unaClav3"
 
 -- Privilegios para conectarse y crear objetos en su esquema.
 -- El privilegio create sequence se requiere para las columnas identity.
-grant create session, create table, create sequence to pesca_usr;
+grant create session, create table, create view, create sequence to pesca_usr;
 
 -- Salir de SQL*Plus e ingresar con el nuevo usuario
 --   exit
