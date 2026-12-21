@@ -137,7 +137,7 @@ from (values
 -- La especie se busca por su nombre común dentro de la cuenca de la faena,
 -- porque el nombre común no es único: Jurel existe en el Caribe y en el
 -- Pacífico, como especies distintas.
--- La faena 14 (Nuquí, en curso) no tiene capturas: es una faena recién
+-- La faena de NUQ-002 del 10 de abril (en curso) no tiene capturas: es una faena recién
 -- iniciada sin actividad reportada. Es un dato real del dominio, no un
 -- faltante del script.
 insert into capturas (faena_id, pescador_id, especie_id, metodo_id, cantidad_kg, fecha_hora)

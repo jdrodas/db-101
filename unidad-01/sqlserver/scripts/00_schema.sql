@@ -63,7 +63,7 @@ create user pesca_usr for login pesca_usr;
 go
 
 -- Privilegios para crear objetos en el esquema dbo y trabajar con ellos
-grant create table to pesca_usr;
+grant create table, create view to pesca_usr;
 grant alter, select, insert, update, delete, references on schema::dbo to pesca_usr;
 go
 

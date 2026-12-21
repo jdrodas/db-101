@@ -1,0 +1,185 @@
+// Curso db-101: Fundamentos de Bases de Datos Relacionales
+// Scripts de clase - Diciembre 2026
+// Juan Dario Rodas - jdrodas@hotmail.com
+
+// Proyecto: Pesca Artesanal
+// Version: Relacional - Modelado en DBML
+// DBMS Origen: SQL Server
+// Unidad 3: SQL avanzado
+
+Table "cuencas" {
+  "id" "int IDENTITY(1,1)"
+  "nombre" nvarchar(100)
+  "descripcion" nvarchar(500)
+
+  Indexes {
+    id [pk, name: "cuencas_pk"]
+    nombre [unique, name: "cuenca_nombre_uk"]
+  }
+}
+
+Table "departamentos" {
+  "id" "int IDENTITY(1,1)"
+  "nombre" nvarchar(100)
+
+  Indexes {
+    id [pk, name: "departamentos_pk"]
+    nombre [unique, name: "departamento_nombre_uk"]
+  }
+}
+
+Table "municipios" {
+  "id" "int IDENTITY(1,1)"
+  "nombre" nvarchar(150)
+  "departamento_id" int
+  "cuenca_id" int
+
+  Indexes {
+    id [pk, name: "municipios_pk"]
+    (nombre, departamento_id) [unique, name: "municipio_nombre_departamento_uk"]
+  }
+}
+
+Table "especies" {
+  "id" "int IDENTITY(1,1)"
+  "nombre_comun" nvarchar(150)
+  "nombre_cientifico" nvarchar(200)
+
+  Indexes {
+    id [pk, name: "especies_pk"]
+    nombre_cientifico [unique, name: "especie_nombre_cientifico_uk"]
+  }
+}
+
+Table "especies_cuencas" {
+  "especie_id" int
+  "cuenca_id" int
+  "es_nativa" bit [default: 1]
+
+  Indexes {
+    (especie_id, cuenca_id) [pk, name: "especies_cuencas_pk"]
+  }
+}
+
+Table "metodos_pesca" {
+  "id" "int IDENTITY(1,1)"
+  "nombre" nvarchar(100)
+
+  Indexes {
+    id [pk, name: "metodos_pesca_pk"]
+    nombre [unique, name: "metodo_pesca_nombre_uk"]
+  }
+}
+
+Table "pescadores" {
+  "id" "int IDENTITY(1,1)"
+  "municipio_id" int
+
+  Indexes {
+    id [pk, name: "pescadores_pk"]
+  }
+}
+
+Table "tipos_embarcacion" {
+  "id" "int IDENTITY(1,1)"
+  "nombre" nvarchar(100)
+  "impulsion" nvarchar(20)
+  "capacidad_personas" int
+  "capacidad_carga_kg" decimal(8,2)
+
+  Checks {
+    `impulsion in (N'motor', N'remo')` [name: 'tipo_embarcacion_impulsion_ck']
+    `capacidad_personas > 0` [name: 'tipo_embarcacion_capacidad_personas_ck']
+    `capacidad_carga_kg > 0` [name: 'tipo_embarcacion_capacidad_carga_ck']
+  }
+
+  Indexes {
+    id [pk, name: "tipos_embarcacion_pk"]
+    nombre [unique, name: "tipo_embarcacion_nombre_uk"]
+  }
+}
+
+Table "embarcaciones" {
+  "id" "int IDENTITY(1,1)"
+  "matricula" nvarchar(50)
+  "tipo_embarcacion_id" int
+  "municipio_id" int
+
+  Indexes {
+    id [pk, name: "embarcaciones_pk"]
+    matricula [unique, name: "embarcacion_matricula_uk"]
+  }
+}
+
+Table "faenas" {
+  "id" "int IDENTITY(1,1)"
+  "embarcacion_id" int
+  "municipio_id" int
+  "fecha_salida" datetime2(0)
+  "fecha_retorno" datetime2(0)
+
+  Checks {
+    `fecha_retorno > fecha_salida` [name: 'faena_fechas_ck']
+  }
+
+  Indexes {
+    id [pk, name: "faenas_pk"]
+  }
+}
+
+Table "faenas_pescadores" {
+  "faena_id" int
+  "pescador_id" int
+
+  Indexes {
+    (faena_id, pescador_id) [pk, name: "faenas_pescadores_pk"]
+  }
+}
+
+Table "capturas" {
+  "id" "int IDENTITY(1,1)"
+  "faena_id" int
+  "pescador_id" int
+  "especie_id" int
+  "metodo_id" int
+  "cantidad_kg" decimal(8,2)
+  "fecha_hora" datetime2(0)
+  "observaciones" nvarchar(500)
+
+  Checks {
+    `cantidad_kg > 0` [name: 'captura_cantidad_kg_ck']
+  }
+
+  Indexes {
+    id [pk, name: "capturas_pk"]
+    (faena_id, pescador_id, especie_id, metodo_id, cantidad_kg, fecha_hora) [unique, name: "captura_faena_pescador_especie_metodo_cantidad_fecha_uk"]
+  }
+}
+
+Ref "municipio_departamento_fk":"departamentos"."id" <? "municipios"."departamento_id"
+
+Ref "municipio_cuenca_fk":"cuencas"."id" <? "municipios"."cuenca_id"
+
+Ref "especies_cuencas_especie_fk":"especies"."id" <? "especies_cuencas"."especie_id"
+
+Ref "especies_cuencas_cuenca_fk":"cuencas"."id" <? "especies_cuencas"."cuenca_id"
+
+Ref "pescador_municipio_fk":"municipios"."id" <? "pescadores"."municipio_id"
+
+Ref "embarcacion_tipo_fk":"tipos_embarcacion"."id" <? "embarcaciones"."tipo_embarcacion_id"
+
+Ref "embarcacion_municipio_fk":"municipios"."id" <? "embarcaciones"."municipio_id"
+
+Ref "faena_embarcacion_fk":"embarcaciones"."id" <? "faenas"."embarcacion_id"
+
+Ref "faena_municipio_fk":"municipios"."id" <? "faenas"."municipio_id"
+
+Ref "faena_pescador_faena_fk":"faenas"."id" <? "faenas_pescadores"."faena_id"
+
+Ref "faena_pescador_pescador_fk":"pescadores"."id" <? "faenas_pescadores"."pescador_id"
+
+Ref "captura_faena_pescador_fk":"faenas_pescadores".("faena_id", "pescador_id") <? "capturas".("faena_id", "pescador_id")
+
+Ref "captura_especie_fk":"especies"."id" <? "capturas"."especie_id"
+
+Ref "captura_metodo_fk":"metodos_pesca"."id" <? "capturas"."metodo_id"
