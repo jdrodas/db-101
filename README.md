@@ -55,12 +55,21 @@ Cada unidad contiene la descripción de competencias, propósitos de aprendizaje
 | [`unidad-01`](unidad-01/) | Fundamentos y diseño relacional | Esquema base, datos semilla, diagrama ER inicial |
 | [`unidad-02`](unidad-02/) | SQL básico | Extensión del modelo, índices, DML con transacciones, consultas con joins y agrupamiento |
 | [`unidad-03`](unidad-03/) | SQL avanzado | JOINs, subconsultas, CTEs, funciones de ventana, vistas |
-| `unidad-04` | Lógica almacenada | Procedimientos, funciones, triggers |
+| [`unidad-04`](unidad-04/) | Lógica almacenada | Procedimientos, funciones, triggers |
 | `unidad-05` | Transacciones y pruebas | Scripts ACID, casos de prueba |
 
 
 ---
  
+## Nota sobre los datos
+
+Todos los datos de este repositorio (especies, pescadores, embarcaciones, faenas,
+capturas y vedas) se generan con propósitos académicos. No representan la realidad
+de la pesca artesanal ni de los períodos de veda en Colombia. No deben usarse
+como referencia normativa.
+
+---
+
 ## Nota sobre el uso de inteligencia artificial
  
 En señal de transparencia, se declara que la actualización de este repositorio se
