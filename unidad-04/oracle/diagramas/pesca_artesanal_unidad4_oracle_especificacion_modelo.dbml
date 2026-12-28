@@ -1,0 +1,246 @@
+// Curso db-101: Fundamentos de Bases de Datos Relacionales
+// Scripts de clase - Diciembre 2026
+// Juan Dario Rodas - jdrodas@hotmail.com
+
+// Proyecto: Pesca Artesanal
+// Version: Relacional - Modelado en DBML
+// DBMS Origen: Oracle
+// Unidad 4: Lógica almacenada
+
+Table "cuencas" {
+  "id" number(10) [increment, note: 'identificador de la cuenca']
+  "nombre" "varchar2(100 char)" [not null, note: 'nombre de la cuenca.']
+  "descripcion" "varchar2(500 char)" [note: 'descripción opcional de la cuenca.']
+
+  Indexes {
+    id [pk, name: "cuencas_pk"]
+    nombre [unique, name: "cuenca_nombre_uk"]
+  }
+  Note: 'cuencas hidrográficas donde se registra actividad de pesca artesanal.'
+}
+
+Table "departamentos" {
+  "id" number(10) [increment, note: 'identificador del departamento']
+  "nombre" "varchar2(100 char)" [not null, note: 'nombre del departamento.']
+
+  Indexes {
+    id [pk, name: "departamentos_pk"]
+    nombre [unique, name: "departamento_nombre_uk"]
+  }
+  Note: 'departamentos de Colombia con presencia en el dominio pesquero.'
+}
+
+Table "municipios" {
+  "id" number(10) [increment, note: 'identificador del municipio']
+  "nombre" "varchar2(150 char)" [not null, note: 'nombre del municipio.']
+  "departamento_id" number(10) [not null, note: 'departamento al que pertenece el municipio.']
+  "cuenca_id" number(10) [not null, note: 'cuenca principal asociada al municipio.']
+
+  Indexes {
+    id [pk, name: "municipios_pk"]
+    (nombre, departamento_id) [unique, name: "municipio_nombre_departamento_uk"]
+  }
+  Note: 'municipios con actividad de pesca artesanal registrada.'
+}
+
+Table "especies" {
+  "id" number(10) [increment, note: 'identificador de la especie.']
+  "nombre_comun" "varchar2(150 char)" [not null, note: 'nombre común de la especie en Colombia.']
+  "nombre_cientifico" "varchar2(200 char)" [not null, note: 'nombre científico en notación binomial. debe ser único.']
+
+  Indexes {
+    id [pk, name: "especies_pk"]
+    nombre_cientifico [unique, name: "especie_nombre_cientifico_uk"]
+  }
+  Note: 'especies de peces presentes en la actividad pesquera artesanal.'
+}
+
+Table "especies_cuencas" {
+  "especie_id" number(10) [not null, note: 'referencia a la especie.']
+  "cuenca_id" number(10) [not null, note: 'referencia a la cuenca.']
+  "es_nativa" boolean [not null, default: true, note: 'indica si la especie es nativa de esa cuenca (true) o introducida (false).']
+
+  Indexes {
+    (especie_id, cuenca_id) [pk, name: "especies_cuencas_pk"]
+  }
+  Note: 'distribución de especies por cuenca.'
+}
+
+Table "metodos_pesca" {
+  "id" number(10) [increment, note: 'Identificador del método de pesca.']
+  "nombre" "varchar2(100 char)" [not null, note: 'Nombre del método de pesca.']
+
+  Indexes {
+    id [pk, name: "metodos_pesca_pk"]
+    nombre [unique, name: "metodo_pesca_nombre_uk"]
+  }
+  Note: 'Catálogo de métodos o artes de pesca utilizados en la actividad artesanal.'
+}
+
+Table "pescadores" {
+  "id" number(10) [increment, note: 'Identificador del pescador.']
+  "municipio_id" number(10) [not null, note: 'Municipio donde opera habitualmente el pescador.']
+
+  Indexes {
+    id [pk, name: "pescadores_pk"]
+  }
+  Note: 'Pescadores artesanales registrados en el dominio.'
+}
+
+Table "tipos_embarcacion" {
+  "id" number(10) [increment, note: 'Identificador del tipo de embarcación.']
+  "nombre" "varchar2(100 char)" [not null, note: 'Nombre del tipo de embarcación.']
+  "impulsion" "varchar2(20 char)" [not null, note: 'Forma de impulsión: motor o remo.']
+  "capacidad_personas" number(10) [not null, note: 'Número máximo de personas a bordo.']
+  "capacidad_carga_kg" number(8,2) [not null, note: 'Capacidad máxima de carga en kilogramos.']
+
+  Checks {
+    `impulsion in ('motor', 'remo')` [name: 'tipo_embarcacion_impulsion_ck']
+    `capacidad_personas > 0` [name: 'tipo_embarcacion_capacidad_personas_ck']
+    `capacidad_carga_kg > 0` [name: 'tipo_embarcacion_capacidad_carga_ck']
+  }
+
+  Indexes {
+    id [pk, name: "tipos_embarcacion_pk"]
+    nombre [unique, name: "tipo_embarcacion_nombre_uk"]
+  }
+  Note: 'Catálogo de tipos de embarcación con sus características operativas.'
+}
+
+Table "embarcaciones" {
+  "id" number(10) [increment, note: 'Identificador de la embarcación.']
+  "matricula" "varchar2(50 char)" [not null, note: 'Matrícula oficial de la embarcación.']
+  "tipo_embarcacion_id" number(10) [not null, note: 'Tipo de embarcación con sus características operativas.']
+  "municipio_id" number(10) [not null, note: 'Municipio donde opera habitualmente la embarcación (puerto base).']
+
+  Indexes {
+    id [pk, name: "embarcaciones_pk"]
+    matricula [unique, name: "embarcacion_matricula_uk"]
+  }
+  Note: 'Embarcaciones individuales registradas en el dominio pesquero.'
+}
+
+Table "faenas" {
+  "id" number(10) [increment, note: 'Identificador de la faena.']
+  "embarcacion_id" number(10) [not null, note: 'Embarcación utilizada en la faena.']
+  "municipio_id" number(10) [not null, note: 'Municipio de salida de la faena.']
+  "fecha_salida" timestamp(0) [not null, note: 'Fecha y hora local de Colombia (UTC-5) de inicio de la faena.']
+  "fecha_retorno" timestamp(0) [note: 'Fecha y hora local de Colombia (UTC-5) de retorno. NULL indica faena en curso.']
+
+  Checks {
+    `fecha_retorno > fecha_salida` [name: 'faena_fechas_ck']
+  }
+
+  Indexes {
+    id [pk, name: "faenas_pk"]
+  }
+  Note: 'Viaje de pesca organizado. Agrupa las capturas de un mismo viaje.'
+}
+
+Table "faenas_pescadores" {
+  "faena_id" number(10) [not null, note: 'Referencia a la faena.']
+  "pescador_id" number(10) [not null, note: 'Referencia al pescador participante.']
+
+  Indexes {
+    (faena_id, pescador_id) [pk, name: "faenas_pescadores_pk"]
+  }
+  Note: 'Participación de pescadores en faenas. Resuelve la relación N:M entre faenas y pescadores.'
+}
+
+Table "capturas" {
+  "id" number(10) [increment, note: 'Identificador de la captura.']
+  "pescador_id" number(10) [not null, note: 'Pescador que realizó la captura.']
+  "especie_id" number(10) [not null, note: 'Especie capturada.']
+  "metodo_id" number(10) [not null, note: 'Método de pesca utilizado.']
+  "cantidad_kg" number(8,2) [not null, note: 'Cantidad capturada en kilogramos. Debe ser mayor que cero.']
+  "fecha_hora" timestamp(0) [not null, note: 'Fecha y hora local de Colombia (UTC-5) del evento de captura. No almacena la zona horaria.']
+  "observaciones" "varchar2(500 char)" [note: 'Notas opcionales sobre la captura.']
+  "faena_id" number(10) [not null, note: 'Faena en la que se realizó la captura.']
+
+  Checks {
+    `cantidad_kg > 0` [name: 'captura_cantidad_kg_ck']
+  }
+
+  Indexes {
+    id [pk, name: "capturas_pk"]
+    (faena_id, pescador_id, especie_id, metodo_id, cantidad_kg, fecha_hora) [unique, name: "captura_faena_pescador_especie_metodo_cantidad_fecha_uk"]
+  }
+  Note: 'Tabla de hechos central. Registra cada evento de captura artesanal.'
+}
+
+Table "vedas" {
+  "id" number(10) [increment, note: 'Identificador de la veda.']
+  "cuenca_id" number(10) [note: 'Cuenca donde aplica la veda. NULL indica veda nacional.']
+  "especie_id" number(10) [not null, note: 'Especie en veda.']
+  "fecha_inicio" date [not null, note: 'Primer día de la veda.']
+  "fecha_fin" date [not null, note: 'Último día de la veda (incluido).']
+  "descripcion" "varchar2(300 char)" [note: 'Motivo o contexto de la veda.']
+
+  Checks {
+    `fecha_fin >= fecha_inicio` [name: 'veda_fechas_ck']
+  }
+
+  Indexes {
+    id [pk, name: "vedas_pk"]
+  }
+  Note: 'Períodos de prohibición de captura por especie, por cuenca o en todo el país.'
+}
+
+Table "auditoria_capturas" {
+  "id" number(10) [increment, note: 'Identificador del evento de auditoría.']
+  "captura_id" number(10) [not null, note: 'Captura afectada. Sin llave foránea para conservar el historial.']
+  "operacion" "varchar2(10 char)" [not null, note: 'Operación registrada: INSERT, UPDATE o DELETE.']
+  "faena_id" number(10) [not null, note: 'Faena de la captura.']
+  "pescador_id" number(10) [not null, note: 'Pescador de la captura.']
+  "metodo_id" number(10) [not null, note: 'Método de pesca de la captura.']
+  "fecha_hora" timestamp(0) [not null, note: 'Fecha y hora de la captura.']
+  "observaciones" "varchar2(500 char)" [note: 'Observaciones de la captura.']
+  "especie_id_anterior" number(10) [note: 'Especie antes del cambio. NULL en INSERT.']
+  "especie_id_nueva" number(10) [note: 'Especie después del cambio. NULL en DELETE.']
+  "cantidad_kg_anterior" number(8,2) [note: 'Kg antes del cambio. NULL en INSERT.']
+  "cantidad_kg_nueva" number(8,2) [note: 'Kg después del cambio. NULL en DELETE.']
+  "modificado_en" timestamp(0) [not null, default: `cast(systimestamp at time zone 'America/Bogota' as timestamp)`, note: 'Hora local de Colombia (UTC-5) del cambio.']
+  "usuario_bd" "varchar2(128 char)" [not null, default: `sys_context('USERENV', 'SESSION_USER')`, note: 'Usuario de la base de datos que hizo el cambio.']
+
+  Checks {
+    `operacion in ('INSERT', 'UPDATE', 'DELETE')` [name: 'auditoria_captura_operacion_ck']
+  }
+
+  Indexes {
+    id [pk, name: "auditoria_capturas_pk"]
+  }
+  Note: 'Historial de inserciones, correcciones y borrados de capturas.'
+}
+
+Ref "municipio_departamento_fk":"departamentos"."id" <? "municipios"."departamento_id"
+
+Ref "municipio_cuenca_fk":"cuencas"."id" <? "municipios"."cuenca_id"
+
+Ref "especies_cuencas_especie_fk":"especies"."id" <? "especies_cuencas"."especie_id"
+
+Ref "especies_cuencas_cuenca_fk":"cuencas"."id" <? "especies_cuencas"."cuenca_id"
+
+Ref "pescador_municipio_fk":"municipios"."id" <? "pescadores"."municipio_id"
+
+Ref "embarcacion_tipo_fk":"tipos_embarcacion"."id" <? "embarcaciones"."tipo_embarcacion_id"
+
+Ref "embarcacion_municipio_fk":"municipios"."id" <? "embarcaciones"."municipio_id"
+
+Ref "faena_embarcacion_fk":"embarcaciones"."id" <? "faenas"."embarcacion_id"
+
+Ref "faena_municipio_fk":"municipios"."id" <? "faenas"."municipio_id"
+
+Ref "faena_pescador_faena_fk":"faenas"."id" <? "faenas_pescadores"."faena_id"
+
+Ref "faena_pescador_pescador_fk":"pescadores"."id" <? "faenas_pescadores"."pescador_id"
+
+Ref "captura_especie_fk":"especies"."id" <? "capturas"."especie_id"
+
+Ref "captura_metodo_fk":"metodos_pesca"."id" <? "capturas"."metodo_id"
+
+Ref "captura_faena_pescador_fk":"faenas_pescadores".("faena_id", "pescador_id") <? "capturas".("faena_id", "pescador_id")
+
+Ref "veda_especie_fk":"especies"."id" <? "vedas"."especie_id"
+
+Ref "veda_cuenca_fk":"cuencas"."id" ?<? "vedas"."cuenca_id"
+

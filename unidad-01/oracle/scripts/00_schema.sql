@@ -55,6 +55,9 @@ create user pesca_usr identified by "unaClav3"
 -- El privilegio create sequence se requiere para las columnas identity.
 grant create session, create table, create view, create sequence to pesca_usr;
 
+-- Privilegios para crear objetos de programación (PL/SQL)
+grant create trigger, create procedure, create type to pesca_usr;  
+
 -- Salir de SQL*Plus e ingresar con el nuevo usuario
 --   exit
 --   docker exec -it -e NLS_LANG=AMERICAN_AMERICA.AL32UTF8 oracle-pesca sqlplus pesca_usr/unaClav3@//localhost:1521/FREEPDB1
