@@ -67,6 +67,11 @@ grant create table, create view to pesca_usr;
 grant alter, select, insert, update, delete, references on schema::dbo to pesca_usr;
 go
 
+-- Privilegios para crear funciones y procedimientos almacenados, y ejecutarlos
+grant create function, create procedure to pesca_usr;
+grant execute on schema::dbo to pesca_usr;
+go
+
 -- Salir de sqlcmd e ingresar con el nuevo usuario
 --   exit
 --   docker exec -it -e LANG=C.UTF-8 mssql-pesca /opt/mssql-tools18/bin/sqlcmd -S localhost -C -W -U pesca_usr -P unaClav3 -d pesca_db
