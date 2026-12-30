@@ -109,8 +109,9 @@ MariaDB no tiene funciones de tabla; las dos últimas se resuelven con procedimi
 | `tr_tripulacion_reglas` | `faenas_pescadores` | `INSERT`, `UPDATE`, `DELETE` | 3, 6, 9 |
 | `tr_captura_auditoria` | `capturas` | `INSERT`, `UPDATE`, `DELETE` | Auditoría |
 
-Son triggers `AFTER`: rechazan la operación con un error, que la revierte. Cada motor
-puede necesitar más de un trigger por tabla para cubrir los tres eventos.
+Son triggers `AFTER`: rechazan la operación con un error, que la revierte. Los cuatro
+motores usan un trigger de validación por tabla, que cubre los tres eventos; su escritura
+cambia de un motor a otro (ver [DIFERENCIAS_MOTORES.md](DIFERENCIAS_MOTORES.md)).
 
 ### Procedimientos almacenados
 
